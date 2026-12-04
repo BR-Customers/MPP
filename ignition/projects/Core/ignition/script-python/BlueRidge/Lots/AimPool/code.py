@@ -67,9 +67,16 @@ def recordPostResult(poolId, success, error=None):
         {"id": poolId, "success": 1 if success else 0, "error": error})
 
 
-def listUnposted(top=50):
-    """Rows owed to AIM (consumed, not yet posted), oldest first. Returns list[dict]."""
-    return BlueRidge.Common.Db.execList("lots/AimShipperIdPool_ListUnposted", {"top": top})
+def listUnposted(top=50, retryableOnly=False):
+    """Rows owed to AIM (consumed, not yet posted), oldest first. Returns list[dict].
+
+       retryableOnly=True is for AimPost.retryTick ONLY: just the rows due for another
+       attempt (Lots.AimShipperIdPool_ListUnposted v1.6 -- a row AIM refused is parked
+       until re-armed; other failures retry every sweep for 10 attempts, then hourly).
+       The screen, tile and alarm keep the default and see every owed row, parked
+       ones included (their LastPostError starts 'AIM rejected:')."""
+    return BlueRidge.Common.Db.execList("lots/AimShipperIdPool_ListUnposted",
+                                        {"top": top, "retryableOnly": 1 if retryableOnly else 0})
 
 
 def markPosted(poolId, note, appUserId=None):
