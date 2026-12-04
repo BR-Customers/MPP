@@ -27,13 +27,18 @@
     ],
     "lastModification": {
       "actor": "claude",
-      "timestamp": "2026-08-03T12:00:00Z"
+      "timestamp": "2026-12-04T12:00:00Z"
     },
     "parameters": [
       {
         "type": "Parameter",
         "identifier": "top",
         "sqlType": 3
+      },
+      {
+        "type": "Parameter",
+        "identifier": "retryableOnly",
+        "sqlType": 6
       }
     ]
   }
