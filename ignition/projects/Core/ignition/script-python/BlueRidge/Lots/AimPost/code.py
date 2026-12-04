@@ -153,13 +153,23 @@ def postOne(aimShipperId, appUserId=None, terminalLocationId=None, caller="compl
 
 
 def retryTick(batch=50):
-    """Sweep rows owed to AIM. Each row is individually guarded so one failure cannot
-       abort the batch; the whole tick is guarded so a timer can never throw. Order
-       does not matter - AIM accepts serials out of order (verified 2026-07-31)."""
+    """Sweep rows owed to AIM that are due for another attempt. Each row is
+       individually guarded so one failure cannot abort the batch; the whole tick is
+       guarded so a timer can never throw. Order does not matter - AIM accepts serials
+       out of order (verified 2026-07-31).
+
+       Due (Lots.AimShipperIdPool_ListUnposted v1.6, 2026-12-04): never tried or
+       re-armed; or failed for a reason other than an AIM refusal, with fewer than 10
+       attempts or none in the last hour. A refusal ("AIM rejected: ...") is parked
+       until Lots.AimShipperIdPool_RefreshCustomerPart re-arms it. Before this, one
+       mis-entered part number made the sweep re-send 44 refused serials every minute
+       for weeks (338k refusals in 14 days)."""
     from java.lang import Throwable
     stats = {"attempted": 0, "posted": 0, "failed": 0}
     try:
-        for row in (BlueRidge.Lots.AimPool.listUnposted(batch) or []):
+        # Only the rows that are DUE (2026-12-04): a serial AIM refused is parked, not
+        # retried every minute forever; other failures back off to hourly after 10.
+        for row in (BlueRidge.Lots.AimPool.listUnposted(batch, retryableOnly=True) or []):
             serial = row.get("AimShipperId")
             stats["attempted"] += 1
             try:
