@@ -89,8 +89,8 @@ Verdict
   Clear to deploy. 0 warning(s) to read above.
 ```
 
-The sim printed `SIM_FINGERPRINT` at `SIM_HEAD`. A match corroborates; a difference is not an error.
-**Use the fingerprint YOUR preview printed.**
+The sim printed `9e97b0bcbdf6` at `98f083c9`. The commit that wrote this sentence moved HEAD, so prod's
+preview prints a different value -- that is expected, not an error. **Use the fingerprint YOUR preview printed.**
 
 **If it differs:**
 - *Not 131 applied / highest not `0136`* -- prod is not where this assumes (the 11-20 release not executed, or
